@@ -1,0 +1,19 @@
+{
+  "name": "pool-materiel",
+  "version": "1.0.0",
+  "description": "Gestion du matériel de pool d'équipe : QR codes, emprunts, récapitulatif",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.6",
+    "express": "^5.2.1",
+    "html5-qrcode": "^2.3.8",
+    "qrcode": "^1.5.4"
+  }
+}

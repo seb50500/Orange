@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Pool Matériel</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>📦 Pool Matériel</h1>
+    <button id="btn-identite" class="btn-identite" type="button">👤 Non identifié</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="scan" role="tab">📷 Scanner</button>
+    <button class="tab" data-view="recap" role="tab">📋 Tournée</button>
+    <button class="tab" data-view="materiel" role="tab">🧰 Matériel</button>
+    <button class="tab" data-view="equipe" role="tab">👥 Équipe</button>
+    <button class="tab" data-view="historique" role="tab">🕘 Historique</button>
+    <button class="tab" data-view="etiquettes" role="tab">🏷️ Étiquettes</button>
+  </nav>
+
+  <main id="main">
+
+    <!-- SCANNER -->
+    <section id="view-scan" class="view active">
+      <div class="card">
+        <h2>Scanner un QR code</h2>
+        <div id="reader" class="reader"></div>
+        <div class="row">
+          <button id="btn-scan-start" class="btn primary" type="button">▶ Démarrer le scan</button>
+          <button id="btn-scan-stop" class="btn" type="button" hidden>⏹ Arrêter</button>
+        </div>
+        <form id="form-code-manuel" class="row code-manuel">
+          <input id="input-code-manuel" type="text" placeholder="…ou saisir un code (PM-0001)" autocomplete="off">
+          <button class="btn" type="submit">OK</button>
+        </form>
+      </div>
+
+      <div id="panneau-action" class="card" hidden>
+        <div id="action-contenu"></div>
+      </div>
+    </section>
+
+    <!-- RECAP / TOURNEE -->
+    <section id="view-recap" class="view">
+      <div class="card">
+        <div class="row between">
+          <h2>Récapitulatif de la tournée</h2>
+          <div class="row">
+            <a class="btn" href="/api/export.csv">⬇ Export CSV</a>
+          </div>
+        </div>
+        <div id="recap-stats" class="stats"></div>
+        <div class="table-wrap">
+          <table class="table" id="table-recap">
+            <thead>
+              <tr><th>Matériel</th><th>Catégorie</th><th>Statut</th><th>Emprunté par</th><th>Sorti le</th><th>Retour prévu</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERIEL -->
+    <section id="view-materiel" class="view">
+      <div class="card">
+        <h2>Ajouter du matériel</h2>
+        <form id="form-materiel" class="form-row">
+          <input name="nom" type="text" placeholder="Nom (ex : Perceuse Bosch)" required>
+          <input name="categorie" type="text" placeholder="Catégorie (ex : Outillage)">
+          <input name="description" type="text" placeholder="Description (optionnel)">
+          <button class="btn primary" type="submit">＋ Ajouter</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Inventaire</h2>
+        <div class="table-wrap">
+          <table class="table" id="table-materiel">
+            <thead><tr><th>Code</th><th>Nom</th><th>Catégorie</th><th>Statut</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIPE -->
+    <section id="view-equipe" class="view">
+      <div class="card">
+        <h2>Ajouter un membre</h2>
+        <form id="form-membre" class="form-row">
+          <input name="nom" type="text" placeholder="Nom du membre" required>
+          <button class="btn primary" type="submit">＋ Ajouter</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Membres de l'équipe</h2>
+        <ul id="liste-membres" class="liste-membres"></ul>
+      </div>
+    </section>
+
+    <!-- HISTORIQUE -->
+    <section id="view-historique" class="view">
+      <div class="card">
+        <div class="row between">
+          <h2>Historique des emprunts</h2>
+          <select id="filtre-historique" class="select">
+            <option value="actifs">En cours</option>
+            <option value="retards">En retard</option>
+            <option value="tous">Tous</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="table-historique">
+            <thead><tr><th>Matériel</th><th>Code</th><th>Emprunté par</th><th>Sorti le</th><th>Retour prévu</th><th>Rendu le</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETIQUETTES -->
+    <section id="view-etiquettes" class="view">
+      <div class="card">
+        <div class="row between">
+          <h2>Étiquettes QR à imprimer</h2>
+          <button id="btn-imprimer" class="btn primary" type="button">🖨️ Imprimer</button>
+        </div>
+        <p class="hint">Collez une étiquette sur chaque matériel. Scanner le QR ouvre directement la fiche du matériel dans l'application.</p>
+        <div id="grille-etiquettes" class="grille-etiquettes"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALE IDENTITE -->
+  <dialog id="dialog-identite">
+    <form method="dialog" class="card modal-card">
+      <h2>Qui êtes-vous ?</h2>
+      <p class="hint">Votre identité sert à enregistrer les emprunts.</p>
+      <ul id="choix-membres" class="liste-membres"></ul>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="vendor/html5-qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
